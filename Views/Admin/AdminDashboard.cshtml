@@ -1,0 +1,629 @@
+﻿
+@model IEnumerable<WebApplication_4.Models.Employee>
+@{
+    ViewData["Title"] = "System Admin Dashboard";
+    Layout = "_Layout";
+}
+
+<style>
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @@keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+    }
+
+    @@keyframes shimmer {
+        0% {
+            background-position: -1000px 0;
+        }
+
+        100% {
+            background-position: 1000px 0;
+        }
+    }
+
+    .admin-dashboard {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 30px 0;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+        padding: 50px 40px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(250, 112, 154, 0.3);
+        animation: slideDown 0.6s ease-out;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .dashboard-header h2 {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 0 0 15px 0;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .dashboard-header .header-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .dashboard-header .subtitle {
+            font-size: 18px;
+            opacity: 0.95;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s ease;
+        animation: slideInUp 0.6s ease-out;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+    .stat-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card.purple .stat-icon {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .stat-card.green .stat-icon {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+    }
+
+    .stat-card.orange .stat-icon {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+    }
+
+    .stat-card .stat-value {
+        font-size: 42px;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0 0 10px 0;
+        line-height: 1;
+    }
+
+    .stat-card .stat-label {
+        color: #718096;
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-card .stat-trend {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+        margin-top: 12px;
+        font-weight: 600;
+    }
+
+    .stat-trend.up {
+        color: #38ef7d;
+    }
+
+    .stat-trend.neutral {
+        color: #718096;
+    }
+
+    .employees-section {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 1s ease-out;
+        margin-bottom: 30px;
+    }
+
+        .employees-section .section-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 35px;
+            border: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .employees-section .section-header h3 {
+                margin: 0;
+                font-weight: 700;
+                font-size: 24px;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+
+    .employees-table {
+        margin: 0;
+        width: 100%;
+    }
+
+        .employees-table thead {
+            background: #f8f9fa;
+        }
+
+            .employees-table thead th {
+                padding: 22px 18px;
+                font-weight: 700;
+                color: #4a5568;
+                border: none;
+                text-transform: uppercase;
+                font-size: 12px;
+                letter-spacing: 0.5px;
+            }
+
+        .employees-table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+            .employees-table tbody tr:hover {
+                background: #f7fafc;
+                transform: scale(1.01);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            }
+
+        .employees-table tbody td {
+            padding: 20px 18px;
+            color: #2d3748;
+            vertical-align: middle;
+        }
+
+    .employee-name {
+        font-weight: 700;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .employee-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 16px;
+    }
+
+    .role-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-block;
+        margin: 2px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        padding: 16px 35px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .action-btn:hover::before {
+            left: 100%;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+    .btn-create-employee {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-create-account {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+
+    .actions-section {
+        background: white;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 1.2s ease-out;
+    }
+
+        .actions-section h3 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+        }
+
+    .no-data {
+        text-align: center;
+        padding: 80px 30px;
+        color: #718096;
+    }
+
+        .no-data i {
+            font-size: 100px;
+            color: #cbd5e0;
+            margin-bottom: 20px;
+        }
+
+        .no-data h4 {
+            color: #4a5568;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+    @@media (max-width: 768px) {
+        .dashboard-header {
+            padding: 35px 25px;
+        }
+
+            .dashboard-header h2 {
+                font-size: 26px;
+            }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .employees-table {
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .action-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="admin-dashboard">
+    <div class="container">
+        @* Dashboard Header *@
+        <div class="dashboard-header">
+            <h2>
+                <div class="header-icon">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                System Admin Dashboard
+            </h2>
+            <p class="subtitle">Complete control and oversight of your HRMS platform</p>
+        </div>
+
+        @* Statistics Cards *@
+        <div class="stats-grid">
+            <div class="stat-card purple">
+                <div class="stat-header">
+                    <div>
+                        <h2 class="stat-value">@ViewData["TotalEmployees"]</h2>
+                        <p class="stat-label">Total Employees</p>
+                        <div class="stat-trend neutral">
+                            <i class="bi bi-graph-up"></i>
+                            Active workforce
+                        </div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-header">
+                    <div>
+                        <h2 class="stat-value">@ViewData["TotalManagers"]</h2>
+                        <p class="stat-label">Total Managers</p>
+                        <div class="stat-trend neutral">
+                            <i class="bi bi-person-badge"></i>
+                            Leadership team
+                        </div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="bi bi-person-workspace"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card orange">
+                <div class="stat-header">
+                    <div>
+                        <h2 class="stat-value">@ViewData["TotalHRAdmins"]</h2>
+                        <p class="stat-label">Total HR Admins</p>
+                        <div class="stat-trend neutral">
+                            <i class="bi bi-shield-check"></i>
+                            Admin access
+                        </div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="bi bi-person-gear"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Quick Actions *@
+        <div class="actions-section">
+            <h3>
+                <i class="bi bi-lightning-charge-fill"></i>
+                Quick Actions
+            </h3>
+            <div class="action-buttons">
+                <a class="action-btn btn-create-employee" asp-controller="Admin" asp-action="CreateEmployee">
+                    <i class="bi bi-person-plus-fill"></i>
+                    Create New Employee
+                </a>
+                <a class="action-btn btn-create-account" asp-controller="Admin" asp-action="CreatePersonalAccount">
+                    <i class="bi bi-key-fill"></i>
+                    Create Personal Account
+                </a>
+            </div>
+        </div>
+
+        @* Recent Employees Table *@
+        <div class="employees-section mt-4">
+            <div class="section-header">
+                <h3>
+                    <i class="bi bi-clock-history"></i>
+                    Recent Employees
+                </h3>
+                <span style="opacity: 0.9; font-size: 14px;">
+                    <i class="bi bi-people-fill me-1"></i>
+                    @Model.Count() total
+                </span>
+            </div>
+            <div class="table-responsive">
+                @if (Model != null && Model.Any())
+                {
+                    <table class="employees-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Hire Date</th>
+                                <th>Roles</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var employee in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="employee-name">
+                                            <div class="employee-avatar">
+                                                @employee.FirstName?.Substring(0, 1).ToUpper()
+                                            </div>
+                                            <span>@employee.FirstName @employee.LastName</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-envelope me-2"></i>
+                                        @employee.Email
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-building me-2"></i>
+                                        @(employee.Department?.DepartmentName ?? "—")
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-calendar-event me-2"></i>
+                                        @(employee.HireDate.HasValue
+                                                                        ? employee.HireDate.Value.ToString("MMM dd, yyyy")
+                                                                        : "—")
+                            </td>
+                            <td>
+                                @if (employee.EmployeeRoles != null && employee.EmployeeRoles.Any())
+                                        {
+                                            @foreach (var role in employee.EmployeeRoles.Where(er => er.Role != null))
+                                            {
+                                                <span class="role-badge">@role.Role.RoleName</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span style="color: #a0aec0;">No roles assigned</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="no-data">
+                        <i class="bi bi-inbox"></i>
+                        <h4>No Employees Found</h4>
+                        <p>Start by creating your first employee profile.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@@section Scripts {
+<script>
+   
+    document.addEventListener('DOMContentLoaded', function() {
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.15}s`;
+        });
+
+       
+        const statValues = document.querySelectorAll('.stat-value');
+        statValues.forEach(value => {
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animation = 'pulse 1s ease-in-out';
+                    }
+                });
+            });
+            observer.observe(value);
+        });
+    });
+</script>
+}

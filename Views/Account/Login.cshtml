@@ -1,0 +1,484 @@
+﻿@model WebApplication_4.Models.LoginDto
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - HRMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        /* --- Basic & Responsive Styles --- */
+        @@media (max-width: 576px) {
+            .login-card {
+                padding: 40px 25px !important;
+                border-radius: 20px !important;
+            }
+
+            .login-title {
+                font-size: 24px !important;
+            }
+        }
+
+        /* --- Animations --- */
+        @@keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-50px) rotate(180deg);
+            }
+        }
+
+        @@keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @@keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        /* --- Layout & Background --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 20s infinite ease-in-out;
+        }
+
+            .bg-shape:nth-child(1) {
+                width: 300px;
+                height: 300px;
+                top: -150px;
+                left: -150px;
+                animation-delay: 0s;
+            }
+
+            .bg-shape:nth-child(2) {
+                width: 200px;
+                height: 200px;
+                bottom: -100px;
+                right: -100px;
+                animation-delay: 2s;
+            }
+
+            .bg-shape:nth-child(3) {
+                width: 150px;
+                height: 150px;
+                top: 50%;
+                right: 10%;
+                animation-delay: 4s;
+            }
+
+        .login-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+            .logo-icon i {
+                font-size: 40px;
+                color: white;
+            }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        /* --- Form Elements --- */
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0aec0;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #667eea;
+                background: white;
+                box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            }
+
+                .form-control:focus + .input-icon {
+                    color: #667eea;
+                }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .btn-login::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .btn-login:hover::before {
+                left: 100%;
+            }
+
+            .btn-login:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            }
+
+            .btn-login:active {
+                transform: translateY(0);
+            }
+
+        /* --- Alerts and Messages --- */
+        .alert {
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            border: none;
+            animation: shake 0.5s ease;
+        }
+
+        .alert-danger {
+            background: #fee;
+            color: #c53030;
+            border-left: 4px solid #c53030;
+        }
+
+        .alert-success {
+            background: #e6fffa;
+            color: #38a169;
+            border-left: 4px solid #38a169;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .text-danger {
+            color: #e53e3e;
+            font-size: 13px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* --- Extra Options --- */
+        .extra-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #4a5568;
+        }
+
+            .remember-me input[type="checkbox"] {
+                width: 18px;
+                height: 18px;
+                cursor: pointer;
+                accent-color: #667eea;
+            }
+
+        .forgot-password {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+            .forgot-password:hover {
+                color: #764ba2;
+                text-decoration: underline;
+            }
+
+        /* --- New Registration Button/Link Styles --- */
+        .btn-register {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            border: 2px solid #667eea; /* Border color matches gradient start */
+            border-radius: 12px;
+            color: #667eea;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px; /* Added space below sign-in */
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+            .btn-register:hover {
+                background: rgba(102, 126, 234, 0.1);
+                color: #764ba2;
+                transform: translateY(-1px);
+            }
+
+        /* --- Footer --- */
+        .footer-text {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 10px;
+            color: #718096;
+            font-size: 13px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="bi bi-building"></i>
+                </div>
+                <h1 class="login-title">Welcome Back</h1>
+                <p class="login-subtitle">Sign in to your HRMS account</p>
+            </div>
+
+            @* Display Error/Success Messages from TempData and ModelState *@
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+            @if (!ViewContext.ModelState.IsValid && ViewContext.ModelState.Values.SelectMany(v => v.Errors).Any())
+            {
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    @Html.ValidationSummary(true, "Please correct the following errors before signing in.")
+                </div>
+            }
+
+
+            <form asp-controller="Account" asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label">Email Address</label>
+                    <div class="input-wrapper">
+                        <input asp-for="Email" class="form-control" placeholder="Enter your email" autocomplete="email" />
+                        <i class="bi bi-envelope input-icon"></i>
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password" class="form-label">Password</label>
+                    <div class="input-wrapper">
+                        <input asp-for="Password" type="password" class="form-control" id="passwordField" placeholder="Enter your password" autocomplete="current-password" />
+                        <i class="bi bi-lock input-icon"></i>
+                        <i class="bi bi-eye password-toggle" id="togglePassword"></i>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="extra-options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="rememberMe" id="rememberMe">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Sign In
+                </button>
+            </form>
+
+            @* --- CREATE PERSONAL ACCOUNT BUTTON-LINK --- *@
+            <a asp-controller="Account" asp-action="CreatePersonalAccount" class="btn-register">
+                <i class="bi bi-person-plus-fill me-2"></i> Create Personal Account
+            </a>
+
+            <div class="footer-text">
+                <i class="bi bi-shield-check me-1"></i>
+                Your data is secure and encrypted
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Password toggle functionality
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordField = document.getElementById('passwordField');
+
+        if (togglePassword && passwordField) {
+            togglePassword.addEventListener('click', function() {
+                const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordField.setAttribute('type', type);
+
+                this.classList.toggle('bi-eye');
+                this.classList.toggle('bi-eye-slash');
+            });
+        }
+
+        // Form submission animation
+        const form = document.querySelector('form');
+        const submitBtn = document.querySelector('.btn-login');
+
+        if (form && submitBtn) {
+            form.addEventListener('submit', function(e) {
+                // Simple check for form validity before changing button state
+                if (form.checkValidity()) {
+                    submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Signing In...';
+                    submitBtn.disabled = true;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+﻿@{
+    ViewData["Title"] = "Leave Request";
+    Layout = "_Layout";
+}
+
+<style>
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    .leave-page {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 30px 0;
+    }
+
+    .leave-header {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(17, 153, 142, 0.3);
+        animation: slideDown 0.6s ease-out;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .leave-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .leave-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .leave-header .header-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .leave-header .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+    .leave-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 0.8s ease-out;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .section-title {
+        color: #2d3748;
+        font-weight: 700;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 22px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 25px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .form-group label {
+            font-weight: 700;
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+    .form-control {
+        padding: 14px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        background: #f7fafc;
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #11998e;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(17, 153, 142, 0.1);
+        }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        border: none;
+        padding: 16px 40px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .status-message {
+        padding: 18px 22px;
+        border-radius: 12px;
+        margin-top: 20px;
+        font-weight: 600;
+        animation: slideDown 0.5s ease-out;
+        display: none;
+    }
+
+        .status-message.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .status-message.error {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .status-message i {
+            margin-right: 10px;
+        }
+
+    .loading-spinner {
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top: 3px solid white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .info-box {
+        background: #e6fffa;
+        border-left: 4px solid #11998e;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+
+        .info-box h4 {
+            color: #11998e;
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .info-box p {
+            color: #4a5568;
+            margin: 0;
+            font-size: 14px;
+        }
+
+    @@media (max-width: 768px) {
+        .leave-header {
+            padding: 30px 20px;
+        }
+
+            .leave-header h2 {
+                font-size: 24px;
+            }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="leave-page">
+    <div class="container">
+        @* Header *@
+        <div class="leave-header">
+            <h2>
+                <div class="header-icon">
+                    <i class="bi bi-calendar-heart"></i>
+                </div>
+                Leave Request
+            </h2>
+            <p class="subtitle">Submit a new leave request for approval</p>
+        </div>
+
+        @* Leave Request Form *@
+        <div class="leave-card">
+            <div class="info-box">
+                <h4><i class="bi bi-info-circle me-2"></i>Before You Submit</h4>
+                <p>Please ensure all dates are correct and provide a clear reason for your leave request. Your manager will review and respond to your request.</p>
+            </div>
+
+            <h3 class="section-title">
+                <i class="bi bi-file-earmark-text"></i>
+                Leave Request Details
+            </h3>
+
+            <form id="leaveForm" onsubmit="submitLeave(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="employeeId">
+                            <i class="bi bi-person-circle"></i>
+                            Employee ID
+                        </label>
+                        <input type="number"
+                               class="form-control"
+                               id="employeeId"
+                               placeholder="Enter your Employee ID"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="leaveType">
+                            <i class="bi bi-bookmark"></i>
+                            Leave Type
+                        </label>
+                        <select class="form-control" id="leaveType" required>
+                            <option value="">-- Select Leave Type --</option>
+                            <option value="1">Annual Leave</option>
+                            <option value="2">Sick Leave</option>
+                            <option value="3">Personal Leave</option>
+                            <option value="4">Emergency Leave</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate">
+                            <i class="bi bi-calendar-check"></i>
+                            Start Date
+                        </label>
+                        <input type="date"
+                               class="form-control"
+                               id="startDate"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">
+                            <i class="bi bi-calendar-x"></i>
+                            End Date
+                        </label>
+                        <input type="date"
+                               class="form-control"
+                               id="endDate"
+                               required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reason">
+                        <i class="bi bi-chat-left-text"></i>
+                        Reason / Justification
+                    </label>
+                    <textarea class="form-control"
+                              id="reason"
+                              placeholder="Please provide a detailed reason for your leave request..."
+                              required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <i class="bi bi-send-fill"></i>
+                    <span>Submit Request</span>
+                    <div class="loading-spinner" id="spinner" style="display: none;"></div>
+                </button>
+            </form>
+
+            <div class="status-message" id="statusMessage"></div>
+        </div>
+    </div>
+</div>
+
+@@section Scripts {
+<script>
+    // Set minimum dates
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').setAttribute('min', today);
+        document.getElementById('endDate').setAttribute('min', today);
+
+        // Update end date min when start date changes
+        document.getElementById('startDate').addEventListener('change', function() {
+            document.getElementById('endDate').setAttribute('min', this.value);
+        });
+    });
+
+    async function submitLeave(event) {
+        event.preventDefault();
+
+        const employeeId = document.getElementById('employeeId').value;
+        const leaveType = document.getElementById('leaveType').value;
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        const reason = document.getElementById('reason').value;
+
+        const submitBtn = document.getElementById('submitBtn');
+        const spinner = document.getElementById('spinner');
+        const btnText = submitBtn.querySelector('span');
+
+        // Disable button and show spinner
+        submitBtn.disabled = true;
+        spinner.style.display = 'block';
+        btnText.textContent = 'Submitting...';
+
+        try {
+            const response = await fetch('/api/Leave/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    employee_id: parseInt(employeeId),
+                    leave_type_id: parseInt(leaveType),
+                    start_date: startDate,
+                    end_date: endDate,
+                    justification: reason
+                })
+            });
+
+            if (response.ok) {
+                showMessage('✓ Leave request submitted successfully! Your manager will review it.', 'success');
+                document.getElementById('leaveForm').reset();
+            } else {
+                showMessage('Failed to submit leave request. Please try again.', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showMessage('An error occurred. Please try again.', 'error');
+        } finally {
+            submitBtn.disabled = false;
+            spinner.style.display = 'none';
+            btnText.textContent = 'Submit Request';
+        }
+    }
+
+    function showMessage(message, type) {
+        const statusDiv = document.getElementById('statusMessage');
+        statusDiv.className = `status-message ${type}`;
+
+        const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+        statusDiv.innerHTML = `<i class="bi ${icon}"></i>${message}`;
+        statusDiv.style.display = 'block';
+
+        setTimeout(() => {
+            statusDiv.style.display = 'none';
+        }, 5000);
+    }
+</script>
+}

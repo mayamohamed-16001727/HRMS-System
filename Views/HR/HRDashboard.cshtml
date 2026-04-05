@@ -1,0 +1,530 @@
+﻿
+@model IEnumerable<WebApplication_4.Models.Employee>
+@{
+    ViewData["Title"] = "HR Dashboard";
+    Layout = "_Layout";
+}
+
+<style>
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @@keyframes shimmer {
+        0% {
+            background-position: -1000px 0;
+        }
+
+        100% {
+            background-position: 1000px 0;
+        }
+    }
+
+    .dashboard-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 30px 0;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        animation: slideDown 0.6s ease-out;
+    }
+
+        .dashboard-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dashboard-header .header-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+    .alert-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        border: none;
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        animation: slideDown 0.5s ease-out;
+        box-shadow: 0 5px 20px rgba(17, 153, 142, 0.3);
+    }
+
+        .alert-success .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+    .quick-actions-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+        animation: fadeIn 0.8s ease-out;
+        border: none;
+    }
+
+        .quick-actions-card h3 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+    .action-btn {
+        padding: 15px 30px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        border: none;
+        margin: 5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .action-btn:hover::before {
+            left: 100%;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    .btn-missions {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+
+    .btn-create {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+
+    .employees-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        animation: fadeIn 1s ease-out;
+    }
+
+        .employees-card .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            border: none;
+        }
+
+            .employees-card .card-header h3 {
+                margin: 0;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+        .employees-card .card-body {
+            padding: 0;
+        }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .modern-table {
+        margin: 0;
+        width: 100%;
+    }
+
+        .modern-table thead {
+            background: #f8f9fa;
+        }
+
+            .modern-table thead th {
+                padding: 20px 15px;
+                font-weight: 700;
+                color: #4a5568;
+                border: none;
+                text-transform: uppercase;
+                font-size: 12px;
+                letter-spacing: 0.5px;
+            }
+
+        .modern-table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+            .modern-table tbody tr:hover {
+                background: #f7fafc;
+                transform: scale(1.01);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            }
+
+        .modern-table tbody td {
+            padding: 18px 15px;
+            color: #2d3748;
+            vertical-align: middle;
+        }
+
+    .employee-id {
+        font-weight: 700;
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.1);
+        padding: 5px 12px;
+        border-radius: 8px;
+        display: inline-block;
+    }
+
+    .employee-name {
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .badge-role {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+        margin: 2px;
+    }
+
+    .btn-edit-employee {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+
+        .btn-edit-employee:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+            color: white;
+        }
+
+    .no-data-card {
+        text-align: center;
+        padding: 60px 30px;
+        color: #718096;
+    }
+
+        .no-data-card i {
+            font-size: 80px;
+            color: #cbd5e0;
+            margin-bottom: 20px;
+        }
+
+        .no-data-card h4 {
+            color: #4a5568;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-card .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card.purple .stat-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stat-card.green .stat-icon {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .stat-card.orange .stat-icon {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .stat-card .stat-label {
+            color: #718096;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    @@media (max-width: 768px) {
+        .dashboard-header {
+            padding: 30px 20px;
+        }
+
+            .dashboard-header h2 {
+                font-size: 24px;
+            }
+
+        .action-btn {
+            width: 100%;
+            margin: 5px 0;
+        }
+
+        .modern-table {
+            font-size: 14px;
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="container">
+        @* Success Message *@
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @* Dashboard Header *@
+        <div class="dashboard-header">
+            <h2>
+                <div class="header-icon">
+                    <i class="bi bi-speedometer2"></i>
+                </div>
+                HR & Employee Management Dashboard
+            </h2>
+        </div>
+
+        @* Statistics Cards *@
+        <div class="stats-row">
+            <div class="stat-card purple">
+                <div class="stat-icon">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h3 class="stat-value">@(Model?.Count() ?? 0)</h3>
+                <p class="stat-label">Total Employees</p>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon">
+                    <i class="bi bi-person-check-fill"></i>
+                </div>
+                <h3 class="stat-value">@(Model?.Count(e => e.IsActive == true) ?? 0)</h3>
+                <p class="stat-label">Active Employees</p>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-icon">
+                    <i class="bi bi-calendar-plus-fill"></i>
+                </div>
+                <h3 class="stat-value">@(Model?.Count(e => e.HireDate?.Month == DateTime.Now.Month) ?? 0)</h3>
+                <p class="stat-label">Hired This Month</p>
+            </div>
+        </div>
+
+        @* Quick Actions *@
+        <div class="quick-actions-card">
+            <h3>
+                <i class="bi bi-lightning-charge-fill"></i>
+                Quick Actions
+            </h3>
+            <div>
+                <a class="action-btn btn-create" asp-controller="Admin" asp-action="CreateEmployee">
+                    <i class="bi bi-person-plus-fill"></i>
+                    Create Personal Account
+                </a>
+                <a class="action-btn btn-missions" asp-controller="Missions" asp-action="Index">
+                    <i class="bi bi-airplane-fill"></i>
+                    Manage Missions
+                </a>
+                <a class="action-btn btn-edit" asp-controller="Admin" asp-action="EditEmployee">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Employee Profiles
+                </a>
+            </div>
+        </div>
+
+        @* Employees Table *@
+        <div class="employees-card">
+            <div class="card-header">
+                <h3>
+                    <i class="bi bi-people"></i>
+                    Recent Hires
+                </h3>
+            </div>
+            <div class="card-body">
+                @if (Model == null || !Model.Any())
+                {
+                    <div class="no-data-card">
+                        <i class="bi bi-inbox"></i>
+                        <h4>No Employee Records Found</h4>
+                       
+                    </div>
+                }
+                else
+                {
+                    <div class="table-wrapper">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Hire Date</th>
+                                    <th>Roles</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var employee in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="employee-id">#@employee.EmployeeId</span>
+                                        </td>
+                                        <td>
+                                            <span class="employee-name">@employee.FullName</span>
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-envelope me-1"></i>
+                                            @employee.Email
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-building me-1"></i>
+                                            @(employee.Department?.DepartmentName ?? "N/A")
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-calendar-event me-1"></i>
+                                            @employee.HireDate?.ToString("MMM dd, yyyy")
+                                        </td>
+                                        <td>
+                                            @if (employee.EmployeeRoles?.Any() == true)
+                                            {
+                                                @foreach (var role in employee.EmployeeRoles)
+                                                {
+                                                    <span class="badge-role">@(role.Role?.RoleName ?? "N/A")</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">No roles</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a class="btn-edit-employee" asp-controller="Admin" asp-action="EmployeeProfile" asp-route-id="@employee.EmployeeId">
+                                                <i class="bi bi-eye-fill"></i>
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@@section Scripts {
+<script>
+    // Auto-hide success alert after 5 seconds
+    setTimeout(function() {
+        const alert = document.querySelector('.alert-success');
+        if (alert) {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }
+    }, 5000);
+</script>
+}

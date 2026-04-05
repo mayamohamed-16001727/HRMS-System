@@ -1,0 +1,501 @@
+﻿@{
+    ViewData["Title"] = "Record Attendance";
+    Layout = "_Layout";
+}
+
+<style>
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+    }
+
+    @@keyframes checkIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+
+        50% {
+            transform: scale(1.2);
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .attendance-page {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 30px 0;
+    }
+
+    .attendance-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        animation: slideDown 0.6s ease-out;
+        text-align: center;
+    }
+
+        .attendance-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+    .current-time {
+        font-size: 48px;
+        font-weight: 700;
+        margin: 20px 0;
+        font-family: 'Courier New', monospace;
+    }
+
+    .current-date {
+        font-size: 18px;
+        opacity: 0.9;
+    }
+
+    .attendance-card {
+        background: white;
+        border-radius: 20px;
+        padding: 50px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .employee-select-group {
+        margin-bottom: 30px;
+    }
+
+        .employee-select-group label {
+            display: block;
+            font-weight: 700;
+            color: #4a5568;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+    .employee-select {
+        width: 100%;
+        padding: 18px 20px;
+        border: 3px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        background: #f7fafc;
+    }
+
+        .employee-select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+    .attendance-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 30px;
+    }
+
+    .attendance-btn {
+        padding: 30px;
+        border: none;
+        border-radius: 15px;
+        font-size: 20px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .attendance-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .attendance-btn:hover::before {
+            left: 100%;
+        }
+
+        .attendance-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .attendance-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .attendance-btn.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+            .attendance-btn.disabled:hover {
+                transform: none;
+                box-shadow: none;
+            }
+
+    .btn-check-in {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+    }
+
+    .btn-check-out {
+        background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        color: white;
+    }
+
+    .btn-icon {
+        font-size: 48px;
+    }
+
+    .status-message {
+        margin-top: 30px;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        font-weight: 600;
+        animation: slideDown 0.5s ease-out;
+        display: none;
+    }
+
+        .status-message.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            display: block;
+        }
+
+        .status-message.error {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            display: block;
+        }
+
+        .status-message i {
+            font-size: 24px;
+            margin-right: 10px;
+            animation: checkIn 0.5s ease-out;
+        }
+
+    .loading-spinner {
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-top: 4px solid white;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: none;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .recent-attendance {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        margin-top: 30px;
+    }
+
+        .recent-attendance h3 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+    .attendance-log {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .log-item {
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-left: 4px solid transparent;
+    }
+
+        .log-item.in {
+            border-left-color: #38ef7d;
+        }
+
+        .log-item.out {
+            border-left-color: #f45c43;
+        }
+
+    .log-type {
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+        .log-type.in {
+            color: #11998e;
+        }
+
+        .log-type.out {
+            color: #eb3349;
+        }
+
+    @@media (max-width: 768px) {
+        .attendance-card {
+            padding: 30px 20px;
+        }
+
+        .attendance-buttons {
+            grid-template-columns: 1fr;
+        }
+
+        .current-time {
+            font-size: 36px;
+        }
+    }
+</style>
+
+<div class="attendance-page">
+    <div class="container">
+        @* Header with Clock *@
+        <div class="attendance-header">
+            <h2>
+                <i class="bi bi-clock-history"></i>
+                Attendance System
+            </h2>
+            <div class="current-time" id="currentTime">--:--:--</div>
+            <div class="current-date" id="currentDate">Loading...</div>
+        </div>
+
+        @* Main Attendance Card *@
+        <div class="attendance-card">
+            <div class="employee-select-group">
+                <label for="employeeId">
+                    <i class="bi bi-person-circle me-2"></i>
+                    Select Employee
+                </label>
+                <select class="employee-select" id="employeeId" required>
+                    <option value="">-- Select Your Employee ID --</option>
+                    @for (int i = 1; i <= 50; i++)
+                    {
+                        <option value="@i">Employee ID: @i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="attendance-buttons">
+                <button class="attendance-btn btn-check-in" id="btnCheckIn" onclick="recordAttendance('IN')">
+                    <i class="bi bi-box-arrow-in-right btn-icon"></i>
+                    <span>Check In</span>
+                    <div class="loading-spinner" id="spinnerIn"></div>
+                </button>
+                <button class="attendance-btn btn-check-out" id="btnCheckOut" onclick="recordAttendance('OUT')">
+                    <i class="bi bi-box-arrow-right btn-icon"></i>
+                    <span>Check Out</span>
+                    <div class="loading-spinner" id="spinnerOut"></div>
+                </button>
+            </div>
+
+            <div class="status-message" id="statusMessage"></div>
+        </div>
+
+        @* Recent Attendance Log *@
+        <div class="recent-attendance">
+            <h3>
+                <i class="bi bi-list-ul"></i>
+                Today's Attendance Log
+            </h3>
+            <div class="attendance-log" id="attendanceLog">
+                <p style="text-align: center; color: #718096;">No attendance records yet today</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@@section Scripts {
+<script>
+    // Update clock every second
+    function updateClock() {
+        const now = new Date();
+
+        // Update time
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('currentTime').textContent = `${hours}:${minutes}:${seconds}`;
+
+        // Update date
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+    }
+
+    // Update clock immediately and then every second
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Store today's attendance in memory
+    let todayAttendance = [];
+
+    async function recordAttendance(type) {
+        const employeeId = document.getElementById('employeeId').value;
+
+        if (!employeeId) {
+            showMessage('Please select an employee first', 'error');
+            return;
+        }
+
+        const btnCheckIn = document.getElementById('btnCheckIn');
+        const btnCheckOut = document.getElementById('btnCheckOut');
+        const spinner = type === 'IN' ? document.getElementById('spinnerIn') : document.getElementById('spinnerOut');
+        const button = type === 'IN' ? btnCheckIn : btnCheckOut;
+
+        // Disable buttons and show spinner
+        btnCheckIn.disabled = true;
+        btnCheckOut.disabled = true;
+        btnCheckIn.classList.add('disabled');
+        btnCheckOut.classList.add('disabled');
+        spinner.style.display = 'block';
+        button.querySelector('span').style.display = 'none';
+
+        try {
+            const response = await fetch('/api/Attendance/record', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    employee_id: parseInt(employeeId),
+                    type: type
+                })
+            });
+
+            if (response.ok) {
+                const message = type === 'IN' ?
+                    `✓ Successfully checked in at ${new Date().toLocaleTimeString()}` :
+                    `✓ Successfully checked out at ${new Date().toLocaleTimeString()}`;
+
+                showMessage(message, 'success');
+
+                // Add to log
+                addToLog(type, employeeId);
+            } else {
+                showMessage('Failed to record attendance. Please try again.', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showMessage('An error occurred. Please try again.', 'error');
+        } finally {
+            // Re-enable buttons and hide spinner
+            btnCheckIn.disabled = false;
+            btnCheckOut.disabled = false;
+            btnCheckIn.classList.remove('disabled');
+            btnCheckOut.classList.remove('disabled');
+            spinner.style.display = 'none';
+            button.querySelector('span').style.display = 'block';
+        }
+    }
+
+    function showMessage(message, type) {
+        const statusDiv = document.getElementById('statusMessage');
+        statusDiv.className = `status-message ${type}`;
+
+        const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+        statusDiv.innerHTML = `<i class="bi ${icon}"></i>${message}`;
+
+        // Hide after 5 seconds
+        setTimeout(() => {
+            statusDiv.style.display = 'none';
+        }, 5000);
+    }
+
+    function addToLog(type, employeeId) {
+        const now = new Date();
+        const time = now.toLocaleTimeString();
+
+        todayAttendance.unshift({
+            type: type,
+            employeeId: employeeId,
+            time: time
+        });
+
+        updateLogDisplay();
+    }
+
+    function updateLogDisplay() {
+        const logDiv = document.getElementById('attendanceLog');
+
+        if (todayAttendance.length === 0) {
+            logDiv.innerHTML = '<p style="text-align: center; color: #718096;">No attendance records yet today</p>';
+            return;
+        }
+
+        logDiv.innerHTML = todayAttendance.map(record => `
+            <div class="log-item ${record.type.toLowerCase()}">
+                <div>
+                    <span class="log-type ${record.type.toLowerCase()}">
+                        ${record.type === 'IN' ? '→ CHECK IN' : '← CHECK OUT'}
+                    </span>
+                    <div style="font-size: 14px; color: #718096; margin-top: 5px;">
+                        Employee ID: ${record.employeeId}
+                    </div>
+                </div>
+                <div style="font-weight: 600; color: #2d3748;">
+                    ${record.time}
+                </div>
+            </div>
+        `).join('');
+    }
+</script>
+}
